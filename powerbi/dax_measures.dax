@@ -1,0 +1,26 @@
+// Power BI DAX Measures for PMO Delivery & EVM Portfolio
+
+Total BAC = SUM(projects[bac])
+Planned Value (PV) = SUM(budget_monthly[planned_value])
+Earned Value (EV) = SUM(budget_monthly[earned_value])
+Actual Cost (AC) = SUM(budget_monthly[actual_cost])
+
+Cost Variance (CV) = [Earned Value (EV)] - [Actual Cost (AC)]
+Schedule Variance (SV) = [Earned Value (EV)] - [Planned Value (PV)]
+
+CPI = DIVIDE([Earned Value (EV)], [Actual Cost (AC)], 0)
+SPI = DIVIDE([Earned Value (EV)], [Planned Value (PV)], 0)
+
+EAC = DIVIDE([Total BAC], [CPI], [Total BAC])
+VAC = [Total BAC] - [EAC]
+
+Slippage Rate % =
+DIVIDE(CALCULATE(COUNTROWS(tasks), tasks[slipped] = 1), COUNTROWS(tasks), 0)
+
+RAG Status =
+SWITCH(
+    TRUE(),
+    [CPI] < 0.90 || [SPI] < 0.88, "Red",
+    [CPI] < 0.97 || [SPI] < 0.95, "Amber",
+    "Green"
+)

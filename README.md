@@ -43,12 +43,31 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
+## Tools & Multi-Format Artifacts
+
+| Tool / Layer | Artifact | Purpose |
+| --- | --- | --- |
+| **SQL** | [`sql/kpi_views.sql`](sql/kpi_views.sql), [`sql/02_executive_queries.sql`](sql/02_executive_queries.sql) | CTE/window SQL views for CPI/SPI/EAC/VAC, rolling 3-sprint velocity, carryover, risk exposure |
+| **Excel (`.xlsx`)** | [`excel/pmo_evm_tracker.xlsx`](excel/pmo_evm_tracker.xlsx) | Live-formula EVM portfolio tracker (`CV`, `SV`, `CPI`, `SPI`, `EAC`, `VAC`, `IF` RAG status) |
+| **Power BI (DAX)** | [`powerbi/dax_measures.dax`](powerbi/dax_measures.dax), [`powerbi/README.md`](powerbi/README.md) | Ready-to-load DAX measures for EVM scatter matrix, VAC waterfall, and RAG KPIs |
+| **Jupyter Notebook** | [`notebooks/evm_and_slippage_analysis.ipynb`](notebooks/evm_and_slippage_analysis.ipynb) | Executive diagnosis & logistic slippage risk walkthrough |
+| **HTML/CSS/JS Dashboard** | [`docs/index.html`](docs/index.html) | Zero-setup interactive PMO dashboard (GitHub Pages ready) |
+| **Python / Streamlit / CI** | `src/`, `app.py`, `Dockerfile`, `.github/workflows/ci.yml` | Pure-Python LogReg slippage model, RAG status memo generator, unit tests |
+
 ## Project Structure
 
 ```text
 pmo-delivery-analytics-suite/
 ├── .github/workflows/ci.yml
-├── sql/kpi_views.sql
+├── docs/index.html
+├── excel/pmo_evm_tracker.xlsx
+├── notebooks/evm_and_slippage_analysis.ipynb
+├── powerbi/
+│   ├── README.md
+│   └── dax_measures.dax
+├── sql/
+│   ├── 02_executive_queries.sql
+│   └── kpi_views.sql
 ├── src/
 │   ├── analytics.py
 │   └── seed_pmo.py

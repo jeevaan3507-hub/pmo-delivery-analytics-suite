@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PMO Delivery & EVM Dashboard</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --text:#f1f5f9; --muted:#94a3b8; }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); padding:24px; }
+  .wrap { max-width:1120px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:26px; }
+  p.sub { margin:0 0 22px; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:20px; }
+  .card { background:var(--card); border-radius:12px; padding:18px; border:1px solid #334155; margin-bottom:16px; }
+  .kpi-label { color:var(--muted); font-size:12px; text-transform:uppercase; }
+  .kpi-val { font-size:25px; font-weight:700; margin-top:6px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th,td { padding:8px 10px; border-bottom:1px solid #334155; text-align:left; }
+  th { color:var(--muted); }
+  .pill { padding:2px 10px; border-radius:999px; font-weight:700; font-size:12px; }
+  .Red { background:#7f1d1d; color:#fecaca; }
+  .Amber { background:#78350f; color:#fde68a; }
+  .Green { background:#14532d; color:#bbf7d0; }
+  .bar-bg { background:#0f172a; border-radius:6px; height:12px; overflow:hidden; margin-top:4px; }
+  .bar { background:#38bdf8; height:100%; border-radius:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PMO Delivery, EVM &amp; Slippage Risk Dashboard</h1>
+  <p class="sub">Interactive portfolio readout backed by SQL CTE/window views, Excel EVM tracker, Power BI DAX measures, and a LogReg slippage predictor.</p>
+  <div class="grid" id="kpis"></div>
+  <div class="card">
+    <h3>Project Earned Value Matrix (RAG Health)</h3>
+    <table><thead><tr><th>Project</th><th>PM</th><th>BAC</th><th>EAC</th><th>CPI</th><th>SPI</th><th>Slippage %</th><th>RAG</th></tr></thead><tbody id="evm-body"></tbody></table>
+  </div>
+  <div class="card"><h3>Task Slippage Risk Drivers (Standardized LogReg Weights)</h3><div id="weights"></div></div>
+</div>
+<script>
+const D = {"evm": [{"project_id": "PRJ-01", "project_name": "ERP Finance Modernization", "program": "Core Ops", "project_manager": "Ananya Rao", "bac": 480000.0, "planned_value": 347925.4, "earned_value": 285816.23, "actual_cost": 329860.6, "cost_variance": -44044.37, "schedule_variance": -62109.17, "cpi": 0.866, "spi": 0.821, "eac": 553968.15, "vac": -73968.15, "total_tasks": 84, "done_tasks": 81, "slippage_rate_pct": 80.95, "avg_cycle_time_days": 11.97, "rag_status": "Red"}, {"project_id": "PRJ-06", "project_name": "Zero-Trust Identity Rollout", "program": "Security", "project_manager": "Marcus Rivera", "bac": 350000.0, "planned_value": 259402.6, "earned_value": 224760.99, "actual_cost": 253780.02, "cost_variance": -29019.03, "schedule_variance": -34641.61, "cpi": 0.886, "spi": 0.866, "eac": 395188.72, "vac": -45188.72, "total_tasks": 84, "done_tasks": 83, "slippage_rate_pct": 85.71, "avg_cycle_time_days": 12.48, "rag_status": "Red"}, {"project_id": "PRJ-05", "project_name": "Mobile Checkout Redesign", "program": "Growth", "project_manager": "Elena Novak", "bac": 210000.0, "planned_value": 151332.19, "earned_value": 146209.34, "actual_cost": 157101.79, "cost_variance": -10892.45, "schedule_variance": -5122.85, "cpi": 0.931, "spi": 0.966, "eac": 225644.79, "vac": -15644.79, "total_tasks": 84, "done_tasks": 80, "slippage_rate_pct": 73.81, "avg_cycle_time_days": 11.89, "rag_status": "Amber"}, {"project_id": "PRJ-03", "project_name": "GenAI Support Copilot", "program": "AI Platform", "project_manager": "Priya Nair", "bac": 290000.0, "planned_value": 207024.12, "earned_value": 192267.19, "actual_cost": 201302.24, "cost_variance": -9035.05, "schedule_variance": -14756.93, "cpi": 0.955, "spi": 0.929, "eac": 303627.73, "vac": -13627.73, "total_tasks": 84, "done_tasks": 82, "slippage_rate_pct": 69.05, "avg_cycle_time_days": 10.28, "rag_status": "Amber"}, {"project_id": "PRJ-08", "project_name": "Self-Serve BI Enablement", "program": "Data", "project_manager": "Sarah Chen", "bac": 160000.0, "planned_value": 118041.02, "earned_value": 115618.87, "actual_cost": 113855.21, "cost_variance": 1763.66, "schedule_variance": -2422.15, "cpi": 1.015, "spi": 0.979, "eac": 157559.35, "vac": 2440.65, "total_tasks": 84, "done_tasks": 83, "slippage_rate_pct": 67.86, "avg_cycle_time_days": 10.36, "rag_status": "Green"}, {"project_id": "PRJ-07", "project_name": "Pricing Engine Automation", "program": "Revenue Ops", "project_manager": "David Patel", "bac": 190000.0, "planned_value": 136912.64, "earned_value": 143325.76, "actual_cost": 139117.23, "cost_variance": 4208.53, "schedule_variance": 6413.12, "cpi": 1.03, "spi": 1.047, "eac": 184420.96, "vac": 5579.04, "total_tasks": 84, "done_tasks": 80, "slippage_rate_pct": 63.1, "avg_cycle_time_days": 9.24, "rag_status": "Green"}, {"project_id": "PRJ-02", "project_name": "Customer Onboarding Portal", "program": "Growth", "project_manager": "Carlos Mendez", "bac": 320000.0, "planned_value": 232892.94, "earned_value": 233541.48, "actual_cost": 225589.93, "cost_variance": 7951.55, "schedule_variance": 648.54, "cpi": 1.035, "spi": 1.003, "eac": 309104.74, "vac": 10895.26, "total_tasks": 84, "done_tasks": 78, "slippage_rate_pct": 58.33, "avg_cycle_time_days": 10.19, "rag_status": "Green"}, {"project_id": "PRJ-04", "project_name": "Cloud Data Warehouse v2", "program": "Data", "project_manager": "Jordan Lee", "bac": 410000.0, "planned_value": 296005.44, "earned_value": 303039.42, "actual_cost": 283982.33, "cost_variance": 19057.09, "schedule_variance": 7033.98, "cpi": 1.067, "spi": 1.024, "eac": 384216.53, "vac": 25783.47, "total_tasks": 84, "done_tasks": 82, "slippage_rate_pct": 61.9, "avg_cycle_time_days": 9.44, "rag_status": "Green"}], "risks": [{"project_id": "PRJ-06", "project_name": "Zero-Trust Identity Rollout", "open_risks": 3, "critical_risks": 1, "avg_severity_score": 10.67}, {"project_id": "PRJ-01", "project_name": "ERP Finance Modernization", "open_risks": 4, "critical_risks": 0, "avg_severity_score": 10.5}, {"project_id": "PRJ-02", "project_name": "Customer Onboarding Portal", "open_risks": 3, "critical_risks": 0, "avg_severity_score": 8.67}, {"project_id": "PRJ-03", "project_name": "GenAI Support Copilot", "open_risks": 2, "critical_risks": 0, "avg_severity_score": 7.0}, {"project_id": "PRJ-04", "project_name": "Cloud Data Warehouse v2", "open_risks": 3, "critical_risks": 0, "avg_severity_score": 7.33}, {"project_id": "PRJ-05", "project_name": "Mobile Checkout Redesign", "open_risks": 4, "critical_risks": 0, "avg_severity_score": 5.5}, {"project_id": "PRJ-07", "project_name": "Pricing Engine Automation", "open_risks": 3, "critical_risks": 0, "avg_severity_score": 6.67}, {"project_id": "PRJ-08", "project_name": "Self-Serve BI Enablement", "open_risks": 4, "critical_risks": 0, "avg_severity_score": 6.5}], "model": {"weights": {"story_points": 0.6787, "dependency_count": 0.5676, "blocker_days": 0.6359, "reopened_count": 0.1198}, "test_acc": 75.56}};
+const fmt = n => Number(n).toLocaleString('en-US', {maximumFractionDigits:2});
+const bac = D.evm.reduce((s,p)=>s+p.bac,0);
+const eac = D.evm.reduce((s,p)=>s+p.eac,0);
+const reds = D.evm.filter(p=>p.rag_status==='Red').length;
+document.getElementById('kpis').innerHTML = [
+  ['Active Projects', D.evm.length],
+  ['Red Escalations', reds],
+  ['Total BAC', '$' + fmt(bac)],
+  ['Slippage Model Test Acc', D.model.test_acc + '%']
+].map(([k,v])=>`<div class="card"><div class="kpi-label">${k}</div><div class="kpi-val">${v}</div></div>`).join('');
+
+document.getElementById('evm-body').innerHTML = D.evm.map(p=>
+  `<tr><td>${p.project_name}</td><td>${p.project_manager}</td><td>$${fmt(p.bac)}</td><td>$${fmt(p.eac)}</td><td>${p.cpi}</td><td>${p.spi}</td><td>${p.slippage_rate_pct}%</td><td><span class="pill ${p.rag_status}">${p.rag_status}</span></td></tr>`
+).join('');
+
+const maxW = Math.max(...Object.values(D.model.weights));
+document.getElementById('weights').innerHTML = Object.entries(D.model.weights).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+  `<div style="margin-bottom:10px;font-size:13px"><div style="display:flex;justify-content:space-between"><span>${k}</span><span>+${v}</span></div><div class="bar-bg"><div class="bar" style="width:${100*v/maxW}%"></div></div></div>`
+).join('');
+</script>
+</body>
+</html>
